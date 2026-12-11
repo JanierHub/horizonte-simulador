@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizonte · Simulador de ahorro y cesantías (prototipo)</title>
+  <meta name="claude:search" content="Simulador financiero web en español para Colombia: proyecta el ahorro voluntario en tres perfiles de inversión, calcula el aporte mensual para una meta y liquida cesantías e intereses. Formularios a la izquierda, resultados en una tarjeta resumen y un gráfico de líneas interactivo. Calculadora de ahorro, simulador de pensión voluntaria, prototipo fintech.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='9' fill='%23e2702b'/%3E%3C/svg%3E">
+  <meta name="description" content="Prototipo de simulador de ahorro voluntario, metas y cesantías para Colombia. Propuesta de proyecto de Janier Quiñones.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="contenedor barra-interior">
+      <a class="marca" href="#">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="22" r="8" class="sol"/><path d="M2 22h28" class="horizonte"/><path d="M6 27h20" class="horizonte suave"/></svg>
+        Horizonte
+      </a>
+      <span class="etiqueta">Prototipo</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="portada contenedor">
+      <h1>Mira hoy cuánto puedes tener mañana</h1>
+      <p class="bajada">Proyecta tu ahorro, calcula cuánto guardar para una meta y liquida tus cesantías.</p>
+    </section>
+
+    <section class="contenedor">
+      <div class="pestanas" role="tablist" aria-label="Herramientas">
+        <button role="tab" id="tab-proyeccion" aria-controls="panel-proyeccion" aria-selected="true">Proyección</button>
+        <button role="tab" id="tab-meta" aria-controls="panel-meta" aria-selected="false" tabindex="-1">Mi meta</button>
+        <button role="tab" id="tab-cesantias" aria-controls="panel-cesantias" aria-selected="false" tabindex="-1">Cesantías</button>
+      </div>
+
+      <!-- PROYECCIÓN -->
+      <section class="panel" role="tabpanel" id="panel-proyeccion" aria-labelledby="tab-proyeccion">
+        <form class="formulario" id="form-proyeccion" novalidate>
+          <div class="fila-2">
+            <label>Tu edad<input id="p-edad" type="number" inputmode="numeric" min="18" max="79" value="25"></label>
+            <label>Edad a la que quieres llegar<input id="p-edad-meta" type="number" inputmode="numeric" min="19" max="80" value="45"></label>
+          </div>
+          <label>¿Cuánto tienes ahorrado hoy?<input id="p-saldo" class="pesos" inputmode="numeric" value="2.000.000"></label>
+          <label>¿Cuánto puedes ahorrar al mes?<input id="p-aporte" class="pesos" inputmode="numeric" value="300.000"></label>
+          <label>Aumento anual de tu aporte <span class="ayuda">por ejemplo, cuando te sube el sueldo</span><input id="p-incremento" inputmode="decimal" value="5"><span class="unidad">%</span></label>
+
+          <fieldset class="perfiles">
+            <legend>Perfil de inversión</legend>
+            <div class="segmentado" id="p-perfil"></div>
+          </fieldset>
+
+          <details class="supuestos">
+            <summary>Ajustar supuestos</summary>
+            <p class="ayuda">Rentabilidades de ejemplo, no son cifras de ninguna administradora.</p>
+            <div class="fila-2" id="supuestos-ea"></div>
+            <label>Inflación anual supuesta<input id="p-inflacion" inputmode="decimal" value="4,5"><span class="unidad">%</span></label>
+          </details>
+          <p class="error" id="p-error" role="alert" hidden></p>
+        </form>
+
+        <div class="resultados" aria-live="polite">
+          <div class="tarjeta destacada">
+            <span class="rotulo" id="r-rotulo">Tendrías a los 45 años</span>
+            <strong class="cifra" id="r-saldo">—</strong>
+            <span class="nota" id="r-hoy">—</span>
+            <dl class="desglose">
+              <div><dt>Aportas</dt><dd id="r-aportado">—</dd></div>
+              <div><dt>Gana tu dinero</dt><dd id="r-rendimientos">—</dd></div>
+            </dl>
+          </div>
+          <figure class="grafico">
+            <div class="lienzo">
+              <svg id="grafico" role="img" aria-label="Proyección del ahorro por perfil de inversión"></svg>
+              <div class="tooltip" id="tooltip" hidden></div>
+            </div>
+            <div class="leyenda" id="leyenda"></div>
+          </figure>
+          <button class="boton principal" type="button" data-asesor>Quiero hablar con un asesor</button>
+        </div>
+      </section>
+
+      <!-- META -->
+      <section class="panel" role="tabpanel" id="panel-meta" aria-labelledby="tab-meta" hidden>
+        <form class="formulario" id="form-meta" novalidate>
+          <label>¿Para qué quieres ahorrar?
+            <select id="m-motivo">
+              <option value="casa">Cuota inicial de vivienda</option>
+              <option value="estudio">Estudio</option>
+              <option value="retiro">Complementar mi pensión</option>
+              <option value="emergencia">Fondo de emergencia</option>
+              <option value="otro">Otra meta</option>
+            </select>
+          </label>
+          <label>¿Cuánto necesitas?<input id="m-meta" class="pesos" inputmode="numeric" value="60.000.000"></label>
+          <label>¿En cuántos años?<input id="m-anios" type="number" inputmode="numeric" min="1" max="50" value="5"></label>
+          <label>¿Cuánto tienes ya?<input id="m-saldo" class="pesos" inputmode="numeric" value="0"></label>
+          <fieldset class="perfiles">
+            <legend>Perfil de inversión</legend>
+            <div class="segmentado" id="m-perfil"></div>
+          </fieldset>
+          <p class="error" id="m-error" role="alert" hidden></p>
+        </form>
+
+        <div class="resultados" aria-live="polite">
+          <div class="tarjeta destacada">
+            <span class="rotulo">Necesitas ahorrar cada mes</span>
+            <strong class="cifra" id="m-cuota">—</strong>
+            <span class="nota" id="m-nota">—</span>
+            <dl class="desglose">
+              <div><dt>Aportas</dt><dd id="m-aportado">—</dd></div>
+              <div><dt>Pone la rentabilidad</dt><dd id="m-rendimientos">—</dd></div>
+            </dl>
+          </div>
+          <p class="comparacion" id="m-comparacion"></p>
+          <button class="boton principal" type="button" data-asesor>Quiero un plan para esta meta</button>
+        </div>
+      </section>
+
+      <!-- CESANTÍAS -->
+      <section class="panel" role="tabpanel" id="panel-cesantias" aria-labelledby="tab-cesantias" hidden>
+        <form class="formulario" id="form-cesantias" novalidate>
+          <label>Salario mensual<input id="c-salario" class="pesos" inputmode="numeric" value="2.500.000"></label>
+          <label>Días trabajados en el año <span class="ayuda">360 = año completo</span><input id="c-dias" type="number" inputmode="numeric" min="1" max="360" value="360"></label>
+          <p class="ayuda" id="c-parametros"></p>
+          <p class="error" id="c-error" role="alert" hidden></p>
+        </form>
+
+        <div class="resultados" aria-live="polite">
+          <div class="tarjeta destacada">
+            <span class="rotulo">Tus cesantías del año</span>
+            <strong class="cifra" id="c-cesantias">—</strong>
+            <span class="nota" id="c-auxilio">—</span>
+            <dl class="desglose">
+              <div><dt>Intereses (12 %)</dt><dd id="c-intereses">—</dd></div>
+              <div><dt>Total</dt><dd id="c-total">—</dd></div>
+            </dl>
+          </div>
+          <p class="comparacion">El empleador consigna las cesantías a más tardar el 14 de febrero y paga los intereses a más tardar el 31 de enero.</p>
+          <button class="boton secundario" type="button" id="c-proyectar">Ver cuánto crecerían si las dejo ahorradas</button>
+        </div>
+      </section>
+    </section>
+
+    <details class="contenedor como">
+      <summary>Cómo calcula Horizonte</summary>
+      <p>La rentabilidad efectiva anual se convierte en mensual: (1 + EA)<sup>1/12</sup> − 1. Cada mes el saldo gana rentabilidad y suma tu aporte, que sube una vez al año según el porcentaje elegido. El valor en pesos de hoy descuenta la inflación supuesta.</p>
+    </details>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p><b>Prototipo con fines de demostración.</b> Las rentabilidades son supuestos editables y no representan resultados de ninguna administradora de fondos. Rentabilidades pasadas no garantizan rentabilidades futuras. Los cálculos de cesantías usan el salario mínimo y el auxilio de transporte vigentes en <span id="anio-vigencia"></span>; no reemplazan la liquidación oficial.</p>
+      <p>Esta versión no envía ni guarda datos personales. Propuesta de proyecto de Janier Farid Quiñones Quiñones · <a href="https://github.com/JanierHub">GitHub</a></p>
+    </div>
+  </footer>
+
+  <dialog id="dialogo-asesor" class="dialogo">
+    <form method="dialog">
+      <h2>Así funcionaría el contacto con un asesor</h2>
+      <p>En la versión de producción, este botón abriría un formulario corto con autorización de tratamiento de datos (Ley 1581 de 2012). La simulación se enviaría al CRM para que un asesor llame a la persona con su plan listo.</p>
+      <div class="resumen" id="resumen-asesor"></div>
+      <p class="ayuda">En este prototipo no se envía ni se guarda ningún dato.</p>
+      <button class="boton principal" value="cerrar">Entendido</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
