@@ -1,0 +1,13 @@
+{
+  "name": "horizonte-simulador",
+  "version": "0.1.0",
+  "description": "Prototipo de simulador de ahorro voluntario, metas y cesantías para Colombia",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "start": "npx serve ."
+  },
+  "author": "Janier Farid Quiñones Quiñones",
+  "license": "MIT"
+}
