@@ -1,3 +1,5 @@
+![Horizonte](https://raw.githubusercontent.com/JanierHub/JanierHub/main/assets/horizonte.svg)
+
 # Horizonte · Simulador de ahorro y cesantías
 
 Prototipo web que le muestra a una persona cuánto puede acumular con su ahorro voluntario y sus cesantías, cuánto debe ahorrar al mes para una meta y cuánto le corresponde de cesantías en el año. Es una propuesta de proyecto de **Janier Farid Quiñones Quiñones** (Ingeniería de Sistemas, Fundación Universitaria Konrad Lorenz).
